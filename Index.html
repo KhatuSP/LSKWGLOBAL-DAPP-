@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LSKWGlobal DApp</title>
+  <script src="https://cdn.jsdelivr.net/npm/web3@1.10.0/dist/web3.min.js"></script>
+</head>
+<body style="font-family: Arial, sans-serif; text-align: center; margin-top: 50px;">
+  <h1>🚀 Welcome to LSKWGlobal</h1>
+  <p>✅ Smart Contract Connected<br/>✅ USDT Payment Enabled<br/>✅ Wallet Integration Ready</p>
+  
+  <button id="connectBtn" style="padding: 10px 20px; font-size: 16px;">🔗 Connect Wallet</button>
+  
+  <div id="walletAddress" style="margin-top: 20px; font-weight: bold;"></div>
+  
+  <hr style="margin: 30px 0;">
+
+  <h3>Register</h3>
+  <input type="text" id="referrer" placeholder="Referrer Address" style="padding: 8px; width: 250px;">
+  <button onclick="register()" style="padding: 8px 20px;">Register</button>
+
+  <h3 style="margin-top:30px;">Activate Slot</h3>
+  <input type="number" id="slotNumber" min="0" max="9" placeholder="Slot (0-9)" style="padding: 8px; width: 200px;">
+  <button onclick="activateSlot()" style="padding: 8px 20px;">Activate</button>
+
+  <footer style="margin-top: 60px; font-size: 14px; color: gray;">© 2025 LSKWGlobal. All rights reserved.</footer>
+
+<script>
+  const contractAddress = "0x0750f330C58a4C7eaa7E0e593835358D41cb3413";
+  const usdtAddress = "0x55d398326f99059fF775485246999027B3197955";
+
+  const abi = [{"inputs":[{"internalType":"address","name":"_usdtToken","type":"address"}],"stateMutability":"nonpayable","type":"constructor"},{"inputs":[],"name":"OWNER_SHARE","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"PASSIVE_PERCENT","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"SLOT_COUNT","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"TOP_EARNER_SHARE","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"uint8","name":"slot","type":"uint8"}],"name":"activateSlot","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[],"name":"autoDistributePassiveFund","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"uint256","name":"count","type":"uint256"}],"name":"getTopEarners","outputs":[{"internalType":"address[]","name":"","type":"address[]"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"lastDistributionTimestamp","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"owner","outputs":[{"internalType":"address","name":"","type":"address"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"uint256","name":"","type":"uint256"}],"name":"passiveContributors","outputs":[{"internalType":"address","name":"user","type":"address"},{"internalType":"uint8","name":"slot","type":"uint8"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"address","name":"referrer","type":"address"}],"name":"register","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"uint256","name":"","type":"uint256"}],"name":"slotPrices","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"totalPassiveFund","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"usdtToken","outputs":[{"internalType":"contract IERC20","name":"","type":"address"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"uint256","name":"","type":"uint256"}],"name":"userList","outputs":[{"internalType":"address","name":"","type":"address"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"address","name":"","type":"address"}],"name":"users","outputs":[{"internalType":"bool","name":"exists","type":"bool"},{"internalType":"address","name":"referrer","type":"address"},{"internalType":"uint256","name":"totalEarned","type":"uint256"},{"internalType":"uint256","name":"lastActiveTime","type":"uint256"}],"stateMutability":"view","type":"function"}];
+
+  let web3;
+  let contract;
+  let accounts = [];
+
+  async function connectWallet() {
+    if (window.ethereum) {
+      web3 = new Web3(window.ethereum);
+      try {
+        accounts = await ethereum.request({ method: 'eth_requestAccounts' });
+        document.getElementById("walletAddress").innerText = "Connected: " + accounts[0];
+        contract = new web3.eth.Contract(abi, contractAddress);
+      } catch (error) {
+        alert("Wallet connection failed: " + error.message);
+      }
+    } else {
+      alert("MetaMask or Web3 wallet not found!");
+    }
+  }
+
+  async function register() {
+    const referrer = document.getElementById("referrer").value.trim();
+    if (!web3 || accounts.length === 0) return alert("Connect wallet first");
+    if (!referrer) return alert("Please enter a referrer address");
+    try {
+      await contract.methods.register(referrer).send({ from: accounts[0] });
+      alert("Registered successfully!");
+    } catch (e) {
+      alert("Error: " + e.message);
+    }
+  }
+
+  async function activateSlot() {
+    const slot = parseInt(document.getElementById("slotNumber").value);
+    if (!web3 || accounts.length === 0) return alert("Connect wallet first");
+    if (isNaN(slot) || slot < 0 || slot > 9) return alert("Invalid slot number");
+
+    const price = await contract.methods.slotPrices(slot).call();
+    const usdt = new web3.eth.Contract(
+      [{"inputs":[{"internalType":"address","name":"recipient","type":"address"},{"internalType":"uint256","name":"amount","type":"uint256"}],"name":"transfer","outputs":[{"internalType":"bool","name":"","type":"bool"}],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"address","name":"spender","type":"address"},{"internalType":"uint256","name":"amount","type":"uint256"}],"name":"approve","outputs":[{"internalType":"bool","name":"","type":"bool"}],"stateMutability":"nonpayable","type":"function"}],
+      usdtAddress
+    );
+
+    try {
+      await usdt.methods.approve(contractAddress, price).send({ from: accounts[0] });
+      await contract.methods.activateSlot(slot).send({ from: accounts[0] });
+      alert("Slot activated successfully!");
+    } catch (e) {
+      alert("Error: " + e.message);
+    }
+  }
+
+  document.getElementById("connectBtn").addEventListener("click", connectWallet);
+</script>
+</body>
+</html>
